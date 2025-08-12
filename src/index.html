@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <title>BILLMAKE</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f8;
+        margin: 0;
+        padding: 0;
+      }
+      header {
+        background: #003366;
+        color: white;
+        padding: 15px;
+        text-align: center;
+        font-size: 28px;
+        font-weight: bold;
+        position: relative;
+      }
+      .print-btn {
+        position: absolute;
+        right: 15px;
+        top: 10px;
+        padding: 8px 15px;
+        background: #28a745;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      main {
+        max-width: 900px;
+        margin: 20px auto;
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+      }
+      label {
+        display: block;
+        margin-top: 10px;
+        font-weight: bold;
+      }
+      input {
+        width: 100%;
+        padding: 8px;
+        margin-top: 5px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+      }
+      button {
+        margin-top: 15px;
+        padding: 10px 20px;
+        background: #003366;
+        color: white;
+        border: none;
+        cursor: pointer;
+        border-radius: 4px;
+      }
+      button:hover {
+        background: #00509e;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+      }
+      table,
+      th,
+      td {
+        border: 1px solid #999;
+      }
+      th,
+      td {
+        padding: 10px;
+        text-align: center;
+      }
+      tfoot td {
+        font-weight: bold;
+        background: #eee;
+      }
+      footer {
+        text-align: center;
+        padding: 15px;
+        background: #003366;
+        color: white;
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      BILLMAKE
+      <button class="print-btn" onclick="window.print()">🖨 প্রিন্ট</button>
+    </header>
+
+    <main>
+      <label>আইটেমের নাম:</label>
+      <input type="text" id="itemName" />
+
+      <label>কোয়ানটিটি:</label>
+      <input type="number" id="itemQty" min="1" value="1" />
+
+      <label>প্রতি ইউনিটের দাম:</label>
+      <input type="number" id="itemPrice" min="0" value="0" />
+
+      <button onclick="addItem()">আইটেম যোগ করুন</button>
+
+      <table id="billTable">
+        <thead>
+          <tr>
+            <th>আইটেমের নাম</th>
+            <th>কোয়ানটিটি</th>
+            <th>প্রতি দাম</th>
+            <th>মোট</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3">মোট টাকা</td>
+            <td id="totalAmount">0</td>
+          </tr>
+        </tfoot>
+      </table>
+    </main>
+
+    <footer>
+      এই ইমেইলটি “abbasuddin43@yahoo.com” (শুধু যোগাযোগের জন্য দেওয়া হয়েছে)
+    </footer>
+
+    <script>
+      let items = JSON.parse(localStorage.getItem("billItems")) || [];
+
+      function addItem() {
+        let name = document.getElementById("itemName").value.trim();
+        let qty = parseInt(document.getElementById("itemQty").value);
+        let price = parseFloat(document.getElementById("itemPrice").value);
+
+        if (!name || isNaN(qty) || isNaN(price) || qty <= 0 || price < 0) {
+          alert("দয়া করে সঠিক তথ্য দিন");
+          return;
+        }
+
+        let total = qty * price;
+        items.push({ name, qty, price, total });
+
+        localStorage.setItem("billItems", JSON.stringify(items));
+
+        renderTable();
+
+        document.getElementById("itemName").value = "";
+        document.getElementById("itemQty").value = 1;
+        document.getElementById("itemPrice").value = 0;
+      }
+
+      function renderTable() {
+        let tbody = document.querySelector("#billTable tbody");
+        tbody.innerHTML = "";
+        let totalAmount = 0;
+
+        items.forEach((item) => {
+          let tr = document.createElement("tr");
+          tr.innerHTML = `
+                <td>${item.name}</td>
+                <td>${item.qty}</td>
+                <td>${item.price.toFixed(2)}</td>
+                <td>${item.total.toFixed(2)}</td>
+            `;
+          tbody.appendChild(tr);
+          totalAmount += item.total;
+        });
+
+        document.getElementById("totalAmount").innerText =
+          totalAmount.toFixed(2);
+      }
+
+      renderTable();
+    </script>
+  </body>
+</html>
